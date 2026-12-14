@@ -13,7 +13,7 @@ h1{line-height:1.2;color:var(--accent)}
 fieldset{border:0;border-radius:.6rem;background:var(--card);margin:0 0 1rem;padding:1rem}
 legend{float:left;width:100%;font-weight:bold;margin-bottom:.5rem}
 label{display:block;clear:both;padding:.25rem 0}
-input[type=text]{width:100%;box-sizing:border-box;padding:.6rem;font:inherit}
+input[type=text],input[type=email]{width:100%;box-sizing:border-box;padding:.6rem;font:inherit}
 .bar{height:.8rem;background:var(--accent);border-radius:.4rem}
 button{font:inherit;font-weight:bold;background:var(--accent);color:var(--on);border:0;border-radius:.4rem;padding:.8rem 1.4rem;cursor:pointer}
 </style>
@@ -21,8 +21,12 @@ button{font:inherit;font-weight:bold;background:var(--accent);color:var(--on);bo
 <body>
 <main>
 <h1>How do you use public WiFi?</h1>
-<p>Six quick questions.Please don’t type personal details.</p>
+<p>Six quick questions. Your email is optional. Please don’t type personal details anywhere else.</p>
 <form id="survey">
+<fieldset><legend><label for="email">Your email (optional)</label></legend>
+<input type="email" id="email" name="email" maxlength="254" autocomplete="email">
+<p>Leave it only if you want me to contact you about this WiFi project. Your answers will be linked to it. It won’t be shown on this page.</p></fieldset>
+
 <fieldset><legend>1. Do you use public WiFi?</legend>
 <label><input type="radio" name="uses" value="Yes" required> Yes</label>
 <label><input type="radio" name="uses" value="No"> No</label></fieldset>
