@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Public WiFi habits survey</title>
+<style>
+:root{--bg:#eef5f7;--card:#fff;--ink:#12323d;--accent:#006d77;--on:#fff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f2229;--card:#173039;--ink:#e4f1f3;--accent:#7fd4d0;--on:#0f2229;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 "Trebuchet MS",Verdana,sans-serif}
+main{max-width:34rem;margin:auto;padding:1.5rem}
+h1{line-height:1.2;color:var(--accent)}
+fieldset{border:0;border-radius:.6rem;background:var(--card);margin:0 0 1rem;padding:1rem}
+legend{float:left;width:100%;font-weight:bold;margin-bottom:.5rem}
+label{display:block;clear:both;padding:.25rem 0}
+input[type=text]{width:100%;box-sizing:border-box;padding:.6rem;font:inherit}
+.bar{height:.8rem;background:var(--accent);border-radius:.4rem}
+button{font:inherit;font-weight:bold;background:var(--accent);color:var(--on);border:0;border-radius:.4rem;padding:.8rem 1.4rem;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>How do you use public WiFi?</h1>
+<p>Six quick questions.Please don’t type personal details.</p>
+<form id="survey">
+<fieldset><legend>1. Do you use public WiFi?</legend>
+<label><input type="radio" name="uses" value="Yes" required> Yes</label>
+<label><input type="radio" name="uses" value="No"> No</label></fieldset>
+
+<fieldset><legend>2. Before today, did you know of any risks of using it?</legend>
+<label><input type="radio" name="knew" value="Yes" required> Yes</label>
+<label><input type="radio" name="knew" value="No"> No</label></fieldset>
+
+<fieldset><legend>3. Name one risk (or write “I don’t know”)</legend>
+<input type="text" name="risk" maxlength="150" required aria-label="Name one risk"></fieldset>
+
+<fieldset><legend>4. Do you use a VPN on public WiFi?</legend>
+<label><input type="radio" name="vpn" value="Always" required> Always</label>
+<label><input type="radio" name="vpn" value="Sometimes"> Sometimes</label>
+<label><input type="radio" name="vpn" value="Never"> Never</label>
+<label><input type="radio" name="vpn" value="Not applicable"> I don’t use public WiFi or don’t know what a VPN is</label></fieldset>
+
+<fieldset><legend>5. Have you done banking or shopping on public WiFi?</legend>
+<label><input type="radio" name="sensitive" value="Yes" required> Yes</label>
+<label><input type="radio" name="sensitive" value="No"> No</label></fieldset>
+
+<fieldset><legend>6. Do you check the network name before joining?</legend>
+<label><input type="radio" name="checks" value="Yes" required> Yes</label>
+<label><input type="radio" name="checks" value="No"> No</label></fieldset>
+
+<button>Send answers</button>
+<p id="status" role="status"></p>
+</form>
+<section aria-live="polite"><h2>Results so far</h2><div id="results">No results yet.</div></section>
+</main>
+<script>
+// Paste your Google Apps Script web app link between the quotes
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbwMAUK0Q2yniFNVaIe2vOs-inm_UIF61e1NOfCUgF4YALXej7N84I1DMOwjNUtFbcRe/exec";
+
+const form = document.getElementById("survey");
+const statusLine = document.getElementById("status");
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!ENDPOINT) {
+    statusLine.textContent = "Test mode: nothing was saved. Add your web app link first.";
+    return;
+  }
+  const button = form.querySelector("button");
+  button.disabled = true;
+  try {
+    await fetch(ENDPOINT, { method: "POST", mode: "no-cors", body: new URLSearchParams(new FormData(form)) });
+    form.reset();
+    statusLine.textContent = "Answers sent. Thank you!";
+    setTimeout(showResults, 1500);
+  } catch (err) {
+    statusLine.textContent = "Couldn’t send. Check your connection and try again.";
+  }
+  button.disabled = false;
+});
+
+async function showResults() {
+  if (!ENDPOINT) return;
+  const box = document.getElementById("results");
+  try {
+    const d = await (await fetch(ENDPOINT)).json();
+    if (!d.users) return;
+    const habits = [
+      ["Bank or shop on public WiFi", d.banks],
+      ["Don’t use a VPN", d.noVpn],
+      ["Don’t check the network name", d.noCheck]
+    ].map(([name, n]) => [name, Math.round(n / d.users * 100)]).sort((a, b) => b[1] - a[1]);
+    const top = habits[0][1];
+    box.innerHTML = `<p>Based on ${d.users} public WiFi users.</p>` + habits.map(([name, pct]) =>
+      `<p>${name}: ${pct}%${top && pct === top ? " (most common risky habit)" : ""}</p><div class="bar" style="width:${pct}%"></div>`).join("");
+  } catch (err) {
+    box.textContent = "Couldn’t load results. Try refreshing the page.";
+  }
+}
+showResults();
+</script>
+</body>
+</html>
